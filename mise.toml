@@ -1,5 +1,9 @@
 min_version = { hard = "2026.10.17" }
 
+# Bootstrap installs tools explicitly. Diagnostics must also work when tools are missing.
+[settings.task]
+run_auto_install = false
+
 [bootstrap.packages]
 "brew:git" = "latest"
 "brew:gh" = "latest"
@@ -9,6 +13,7 @@ min_version = { hard = "2026.10.17" }
 "brew:ripgrep" = "latest"
 "brew:fzf" = "latest"
 "brew:git-delta" = "latest"
+"brew:worktrunk" = "latest"
 "brew:poppler" = "latest"
 "brew:pup" = "latest"
 "brew:rtk" = "latest"
@@ -30,6 +35,14 @@ min_version = { hard = "2026.10.17" }
 
 [bootstrap.mise_shell_activate]
 zsh = true
+
+[tasks.doctor]
+description = "新しい zsh で開発ツールと dotagents の導入状態を調べる"
+run = '''
+doctor="$PWD/scripts/doctor.zsh"
+cd "$HOME"
+exec env PATH=/usr/bin:/bin:/usr/sbin:/sbin MISE_AUTO_INSTALL=0 /bin/zsh -il "$doctor"
+'''
 
 [tasks.bootstrap]
 run = [

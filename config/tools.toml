@@ -5,4 +5,5 @@ idiomatic_version_file_enable_tools = ["node"]
 [tools]
 node = "24.22.1"
 pnpm = "11.28.10"
+"npm:portless" = "0.18.1"
 uv = "0.13.4"
