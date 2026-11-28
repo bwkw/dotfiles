@@ -6,13 +6,13 @@ bwkw の Mac 用開発環境。セットアップ後は新しいターミナル�
 
 ## 新しい Mac で始める
 
-GitHub にアクセスできる端末で、次の1行を実行する。SSH 鍵を GitHub に登録済みなら、そのまま使える。
+Git が使える端末では、次の1行で取得してセットアップできる。
 
 ```sh
-git clone git@github.com:bwkw/dotfiles.git "$HOME/.dotfiles" && "$HOME/.dotfiles/setup.sh"
+git clone https://github.com/bwkw/dotfiles.git "$HOME/.dotfiles" && "$HOME/.dotfiles/setup.sh"
 ```
 
-Git や SSH 鍵をまだ設定していない場合は、GitHub の **Code → Download ZIP** から取得する。展開したフォルダをホームの `dotfiles` に移して、ターミナルで次を実行する。設定のリンク元になるので、そのフォルダを保管する。
+Git がまだ使えない場合は、GitHub の **Code → Download ZIP** から取得する。展開したフォルダをホームの `dotfiles` に移して、ターミナルで次を実行する。設定のリンク元になるので、そのフォルダを保管する。
 
 ```sh
 /bin/bash ~/dotfiles/setup.sh
@@ -69,3 +69,5 @@ mise bootstrap status      # mise の設定と現在の状態を照合する
 `mise run doctor` は新しいログインシェルで各 CLI の起動、Worktrunk の zsh 連携、OrbStack の隔離機能を確かめる。スキルの配置や hooks の接続状態は dotagents の `status` と `doctor` で調べる。
 
 設定を変えたら `./tests/smoke.sh` を実行する。一時ホームで初回のプレビュー、既存設定の引き継ぎ、再実行、worktree の切り替えを確認できる。PR の macOS CI では `./tests/smoke.sh --with-tools` を使い、指定版のツールを新しい zsh で起動する。
+
+[MIT ライセンス](LICENSE)で公開しています。[変更の提案](CONTRIBUTING.md)と[脆弱性の報告先](SECURITY.md)はこちらです。
