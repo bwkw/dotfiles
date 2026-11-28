@@ -1,0 +1,22 @@
+name: Verify macOS setup
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install test prerequisites
+        run: brew install mise fzf ripgrep git-delta
+      - name: Verify setup in a fresh home
+        run: ./tests/smoke.sh --with-tools

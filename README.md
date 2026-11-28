@@ -10,7 +10,7 @@ GitHub にアクセスできる端末で、次の1行を実行する。SSH 鍵�
 git clone git@github.com:bwkw/dotfiles.git "$HOME/.dotfiles" && "$HOME/.dotfiles/setup.sh"
 ```
 
-Git や SSH 鍵をまだ設定していない場合は、ブラウザでこの private リポジトリにログインし、**Code → Download ZIP** を選ぶ。展開したフォルダをホームの `dotfiles` に移して、ターミナルで次を実行する。設定のリンク元になるので、そのフォルダを保管する。
+Git や SSH 鍵をまだ設定していない場合は、GitHub の **Code → Download ZIP** から取得する。展開したフォルダをホームの `dotfiles` に移して、ターミナルで次を実行する。設定のリンク元になるので、そのフォルダを保管する。
 
 ```sh
 /bin/bash ~/dotfiles/setup.sh
@@ -19,9 +19,9 @@ Git や SSH 鍵をまだ設定していない場合は、ブラウザでこの p
 スクリプトは不足している Homebrew と mise を導入してから `mise bootstrap` を実行する。Homebrew が求める管理者パスワードや macOS の許可は画面で入力する。GitHub、AI ツール、AWS のログインは端末ごとに行う。導入後は**新しいターミナル**で確認できる。
 
 ```sh
-node --version    # v24.22.1
-pnpm --version    # 11.28.10
-uv --version      # uv 0.13.4
+node --version
+pnpm --version
+uv --version
 alias gs
 ```
 
@@ -50,10 +50,13 @@ Git は名前・メールの未設定項目だけを、`bwkw` と GitHub の nor
 リポジトリのディレクトリで実行する。途中で止まった場合も原因を直して同じコマンドを再実行できる。
 
 ```sh
-./setup.sh --dry-run        # Homebrew と mise の導入後に適用予定を表示
-./setup.sh                 # 足りないものを導入して設定を反映
-mise bootstrap status      # mise が宣言として管理する項目を確認
-./tests/smoke.sh           # 一時ホームで設定の適用と再実行を検証
+./setup.sh --dry-run       # Homebrew と mise の導入後に、適用予定を確認する
+./setup.sh                 # 足りないものを導入して設定を反映する
+mise bootstrap status      # mise の設定と現在の状態を照合する
 ```
 
+プレビューでも、このリポジトリの設定を mise に信頼登録する。初回はまだ存在しない `10-dotfiles.toml` への警告が出ることがある。導入予定のバージョンは `config/tools.toml` から読み込まれ、各ツールの `would install` 行に表示される。
+
 別の Mac で変更した設定を取り込む場合は、Git で取得した checkout 内で `git pull --ff-only && ./setup.sh` を実行する。ZIP から始めた場合は、更新版を同じ場所に展開して再実行する。
+
+設定を変えたら `./tests/smoke.sh` を実行する。一時ホームで初回のプレビュー、既存設定の引き継ぎ、再実行をオフラインで確認できる。PR の macOS CI では `./tests/smoke.sh --with-tools` を使い、Node.js・pnpm・uv をダウンロードして、新しい zsh で指定版が起動するところまで確かめる。

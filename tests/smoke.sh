@@ -1,6 +1,10 @@
 #!/bin/bash
 # Real mise and zsh, isolated from the user's config, tools and Homebrew.
 set -euo pipefail
+if [[ $# -gt 1 || ($# -eq 1 && ${1:-} != --with-tools) ]]; then
+  echo "Usage: $0 [--with-tools]" >&2
+  exit 2
+fi
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
@@ -14,7 +18,8 @@ for tool in mise brew fzf rg delta; do
   ln -s "$executable" "$scratch/bin/$tool"
 done
 env -i HOME="$scratch/home" PATH="$scratch/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
-  TMPDIR="$scratch" TERM=xterm-256color MISE_OFFLINE=1 GIT_CONFIG_NOSYSTEM=1 /bin/bash -se -- "$scratch/checkout" <<'CHECK'
+  TMPDIR="$scratch" TERM=xterm-256color MISE_OFFLINE=1 GIT_CONFIG_NOSYSTEM=1 /bin/bash -se -- "$scratch/checkout" "${1:-}" <<'CHECK'
+set -uo pipefail
 repo=$1
 cd "$HOME"
 mkdir -p "$HOME/.config/mise" "$HOME/.config/git"
@@ -23,13 +28,44 @@ cp "$HOME/.config/mise/config.toml" "$HOME/before.toml"
 printf '%s\n' 'alias preexisting=true' > "$HOME/.zshrc"
 printf '%s\n' 'user-local-pattern' > "$HOME/.config/git/ignore"
 [[ -x "$repo/setup.sh" ]] || { echo 'Missing setup.sh' >&2; exit 1; }
-"$repo/setup.sh" --only dotfiles,mise-shell-activate
+if ! preview=$("$repo/setup.sh" --dry-run --only dotfiles,mise-shell-activate,tools 2>&1); then
+  echo "$preview" >&2
+  exit 1
+fi
+for tool in node pnpm uv; do
+  if ! grep -Eq "$tool@[^ ]+.*would install" <<< "$preview"; then
+    echo "Missing $tool in first-run preview:" >&2
+    echo "$preview" >&2
+    exit 1
+  fi
+done
+test ! -e "$HOME/.config/mise/conf.d/10-dotfiles.toml"
+if [[ $2 == --with-tools ]]; then
+  MISE_OFFLINE=0 "$repo/setup.sh" --only dotfiles,mise-shell-activate,tools
+  zsh -lic '
+    set -e
+    for tool in node pnpm uv; do
+      expected=$(mise current "$tool")
+      binary=$(command -v "$tool")
+      [[ "$binary" == "$HOME/"* ]] || { echo "Unexpected path: $binary" >&2; exit 1; }
+      version=$("$tool" --version)
+      case "$tool" in
+        node) version=${version#v} ;;
+        uv) version=${version#uv }; version=${version%% *} ;;
+      esac
+      [[ "$version" == "$expected" ]] || { echo "$tool: expected $expected, got $version" >&2; exit 1; }
+      echo "$tool $version"
+    done
+  '
+else
+  "$repo/setup.sh" --only dotfiles,mise-shell-activate
+fi
 cmp "$HOME/.config/mise/config.toml" "$HOME/before.toml"
 grep -Fxq 'alias preexisting=true' "$HOME/.zshrc"
 grep -Fxq 'user-local-pattern' "$HOME/.config/git/ignore"
 grep -Fq 'brew shellenv' "$HOME/.zprofile"
 zsh -ic 'alias gs' | grep -F 'git status -s'
-mise current | grep -E 'node[[:space:]]+24\.22\.1'
+cmp "$repo/config/tools.toml" "$HOME/.config/mise/conf.d/10-dotfiles.toml"
 git init -q sample
 git -C sample check-ignore -q .claude/settings.local.json
 cd sample
