@@ -1,0 +1,8 @@
+# Shared defaults. A project's mise.toml can choose its own versions.
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
+
+[tools]
+node = "24.22.1"
+pnpm = "11.28.10"
+uv = "0.13.4"

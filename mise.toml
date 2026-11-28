@@ -1,0 +1,38 @@
+min_version = { hard = "2026.10.17" }
+
+[bootstrap.packages]
+"brew:git" = "latest"
+"brew:gh" = "latest"
+"brew:go" = "latest"
+"brew:curl" = "latest"
+"brew:jq" = "latest"
+"brew:ripgrep" = "latest"
+"brew:poppler" = "latest"
+"brew:pup" = "latest"
+"brew:rtk" = "latest"
+"brew:z" = "latest"
+"brew:awscli" = "latest"
+"brew:libpq" = "latest"
+"brew-cask:session-manager-plugin" = "latest"
+"brew-cask:codex" = "latest"
+"brew-cask:claude-code" = "latest"
+
+[bootstrap.repos]
+"~/private/dotagents" = { url = "https://github.com/bwkw/dotagents.git" }
+
+[dotfiles]
+"~/.config/mise/conf.d/10-dotfiles.toml" = { source = "config/tools.toml", mode = "symlink" }
+"~/.zprofile/homebrew" = { source = "config/homebrew.zsh", template = "tera" }
+"~/.zshrc/personal" = { source = "config/interactive.zsh", template = "tera" }
+"~/.config/git/ignore/agent-local-settings" = { line = "**/.claude/settings.local.json" }
+
+[bootstrap.mise_shell_activate]
+zsh = true
+
+[tasks.bootstrap]
+run = [
+  'if ! git config --global --get user.name >/dev/null; then git config --global user.name bwkw; fi',
+  'if ! git config --global --get user.email >/dev/null; then git config --global user.email 63583536+bwkw@users.noreply.github.com; fi',
+  'bash scripts/install-apps.sh',
+  'bash scripts/install-dotagents.sh',
+]

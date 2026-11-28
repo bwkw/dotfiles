@@ -1,0 +1,52 @@
+# dotfiles
+
+bwkw の Mac 用開発環境。セットアップ後は新しいターミナルで Node.js・pnpm・uv が使え、いつもの Git エイリアスや dotagents のスキルも読み込まれる。対象は Apple Silicon の Mac と zsh。
+
+## 新しい Mac で始める
+
+GitHub にアクセスできる端末で、次の1行を実行する。SSH 鍵を GitHub に登録済みなら、そのまま使える。
+
+```sh
+git clone git@github.com:bwkw/dotfiles.git "$HOME/.dotfiles" && "$HOME/.dotfiles/setup.sh"
+```
+
+Git や SSH 鍵をまだ設定していない場合は、ブラウザでこの private リポジトリにログインし、**Code → Download ZIP** を選ぶ。展開したフォルダをホームの `dotfiles` に移して、ターミナルで次を実行する。設定のリンク元になるので、そのフォルダを保管する。
+
+```sh
+/bin/bash ~/dotfiles/setup.sh
+```
+
+スクリプトは不足している Homebrew と mise を導入してから `mise bootstrap` を実行する。Homebrew が求める管理者パスワードや macOS の許可は画面で入力する。GitHub、AI ツール、AWS のログインは端末ごとに行う。導入後は**新しいターミナル**で確認できる。
+
+```sh
+node --version    # v24.22.1
+pnpm --version    # 11.28.10
+uv --version      # uv 0.13.4
+alias gs
+```
+
+## 設定を変える
+
+| ファイル | 管理するもの |
+| --- | --- |
+| `config/tools.toml` | Node.js・pnpm・uv のバージョンと Node のバージョンファイル対応。グローバルの `~/.config/mise/conf.d/10-dotfiles.toml` にリンクする。プロジェクト側の指定が優先される |
+| `mise.toml` | Homebrew の CLI、Git の初期設定、zsh の mise 有効化、dotagents の取得とセットアップ順 |
+| `config/interactive.zsh`、`config/homebrew.zsh` | Git・npm・Cursor のエイリアス、ディレクトリ移動の `z`、Go・curl・psql・VS Code のパス。zsh の既存ファイルに管理ブロックを追加する |
+| `scripts/install-apps.sh` | VS Code、Cursor、Warp、OrbStack、DBeaver、Chrome、Raycast、ChatGPT、Claude。すでにあるアプリはそのまま使う |
+
+Git は名前・メールの未設定項目だけを、`bwkw` と GitHub の noreply アドレスで補う。Git のグローバル ignore には Claude のローカル設定を1行追加する。SSH 鍵、ログイントークン、業務用のシェル関数やプロファイルは端末側で管理する。端末固有の mise 設定は `~/.config/mise/config.local.toml` に置ける。
+
+[dotagents](https://github.com/bwkw/dotagents) は `~/private/dotagents` に取得し、同リポジトリのインストーラでスキルと hooks を導入する。編集中の変更があるチェックアウトはスキップする。Codex の hooks は初回に `/hooks` で信頼する。
+
+## 再実行と確認
+
+リポジトリのディレクトリで実行する。途中で止まった場合も原因を直して同じコマンドを再実行できる。
+
+```sh
+./setup.sh --dry-run        # Homebrew と mise の導入後に適用予定を表示
+./setup.sh                 # 足りないものを導入して設定を反映
+mise bootstrap status      # mise が宣言として管理する項目を確認
+./tests/smoke.sh           # 一時ホームで設定の適用と再実行を検証
+```
+
+別の Mac で変更した設定を取り込む場合は、Git で取得した checkout 内で `git pull --ff-only && ./setup.sh` を実行する。ZIP から始めた場合は、更新版を同じ場所に展開して再実行する。
