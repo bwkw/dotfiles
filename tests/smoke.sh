@@ -13,7 +13,7 @@ trap 'rm -rf "$scratch"' EXIT
 mkdir -p "$scratch/home" "$scratch/bin"
 mkdir -p "$scratch/checkout"
 (cd "$repo" && tar --exclude=.git -cf - .) | (cd "$scratch/checkout" && tar -xf -)
-for tool in mise brew fzf rg delta; do
+for tool in mise brew git fzf rg delta wt; do
   executable=$(command -v "$tool") || { echo "Missing $tool. Run setup.sh first." >&2; exit 1; }
   ln -s "$executable" "$scratch/bin/$tool"
 done
@@ -32,7 +32,7 @@ if ! preview=$("$repo/setup.sh" --dry-run --only dotfiles,mise-shell-activate,to
   echo "$preview" >&2
   exit 1
 fi
-for tool in node pnpm uv; do
+for tool in node pnpm uv portless; do
   if ! grep -Eq "$tool@[^ ]+.*would install" <<< "$preview"; then
     echo "Missing $tool in first-run preview:" >&2
     echo "$preview" >&2
@@ -44,8 +44,10 @@ if [[ $2 == --with-tools ]]; then
   MISE_OFFLINE=0 "$repo/setup.sh" --only dotfiles,mise-shell-activate,tools
   zsh -lic '
     set -e
-    for tool in node pnpm uv; do
-      expected=$(mise current "$tool")
+    for tool in node pnpm uv portless; do
+      backend=$tool
+      [[ $tool != portless ]] || backend=npm:portless
+      expected=$(mise current "$backend")
       binary=$(command -v "$tool")
       [[ "$binary" == "$HOME/"* ]] || { echo "Unexpected path: $binary" >&2; exit 1; }
       version=$("$tool" --version)
@@ -103,4 +105,5 @@ cp "$HOME/.config/git/ignore" "$HOME/before.ignore"
 "$repo/setup.sh" --only dotfiles,mise-shell-activate
 cmp "$HOME/.zshrc" "$HOME/before.zshrc"
 cmp "$HOME/.config/git/ignore" "$HOME/before.ignore"
+bash "$repo/tests/workstation.sh" "$repo" "$2"
 CHECK
