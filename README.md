@@ -2,6 +2,8 @@
 
 bwkw の Mac 用開発環境。セットアップ後は新しいターミナルで Node.js・pnpm・uv が使え、いつもの Git エイリアスや dotagents のスキルも読み込まれる。対象は Apple Silicon の Mac と zsh。
 
+自分の環境に流用する場合は、先に Git の `user.name` と `user.email` を設定しておく。セットアップ時に未設定の項目があれば、bwkw の名前と GitHub の noreply アドレスで補う。
+
 ## 新しい Mac で始める
 
 GitHub にアクセスできる端末で、次の1行を実行する。SSH 鍵を GitHub に登録済みなら、そのまま使える。
@@ -41,7 +43,7 @@ alias gs
 | `scripts/configure-git.sh` | Git のユーザー名・メールと差分ページャーの初期値 |
 | `scripts/install-apps.sh` | VS Code、Cursor、Warp、OrbStack、DBeaver、Chrome、Raycast、ChatGPT、Claude。すでにあるアプリはそのまま使う |
 
-Git は名前・メールの未設定項目だけを、`bwkw` と GitHub の noreply アドレスで補う。Git のグローバル ignore には Claude のローカル設定を1行追加する。SSH 鍵、ログイントークン、業務用のシェル関数やプロファイルは端末側で管理する。端末固有の mise 設定は `~/.config/mise/config.local.toml` に置ける。
+Git のグローバル ignore には Claude のローカル設定を1行追加する。SSH 鍵、ログイントークン、業務用のシェル関数やプロファイルは端末側で管理する。端末固有の mise 設定は `~/.config/mise/config.local.toml` に置ける。
 
 [dotagents](https://github.com/bwkw/dotagents) は `~/private/dotagents` に取得し、同リポジトリのインストーラでスキルと hooks を導入する。編集中の変更があるチェックアウトはスキップする。Codex の hooks は初回に `/hooks` で信頼する。
 
