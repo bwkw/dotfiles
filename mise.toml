@@ -7,6 +7,8 @@ min_version = { hard = "2026.10.17" }
 "brew:curl" = "latest"
 "brew:jq" = "latest"
 "brew:ripgrep" = "latest"
+"brew:fzf" = "latest"
+"brew:git-delta" = "latest"
 "brew:poppler" = "latest"
 "brew:pup" = "latest"
 "brew:rtk" = "latest"
@@ -31,8 +33,7 @@ zsh = true
 
 [tasks.bootstrap]
 run = [
-  'if ! git config --global --get user.name >/dev/null; then git config --global user.name bwkw; fi',
-  'if ! git config --global --get user.email >/dev/null; then git config --global user.email 63583536+bwkw@users.noreply.github.com; fi',
+  'bash scripts/configure-git.sh',
   'bash scripts/install-apps.sh',
   'bash scripts/install-dotagents.sh',
 ]

@@ -9,10 +9,12 @@ trap 'rm -rf "$scratch"' EXIT
 mkdir -p "$scratch/home" "$scratch/bin"
 mkdir -p "$scratch/checkout"
 (cd "$repo" && tar --exclude=.git -cf - .) | (cd "$scratch/checkout" && tar -xf -)
-ln -s "$(command -v mise)" "$scratch/bin/mise"
-ln -s "$(command -v brew)" "$scratch/bin/brew"
+for tool in mise brew fzf rg delta; do
+  executable=$(command -v "$tool") || { echo "Missing $tool. Run setup.sh first." >&2; exit 1; }
+  ln -s "$executable" "$scratch/bin/$tool"
+done
 env -i HOME="$scratch/home" PATH="$scratch/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
-  TMPDIR="$scratch" MISE_OFFLINE=1 /bin/bash -se -- "$scratch/checkout" <<'CHECK'
+  TMPDIR="$scratch" TERM=xterm-256color MISE_OFFLINE=1 GIT_CONFIG_NOSYSTEM=1 /bin/bash -se -- "$scratch/checkout" <<'CHECK'
 repo=$1
 cd "$HOME"
 mkdir -p "$HOME/.config/mise" "$HOME/.config/git"
@@ -30,6 +32,34 @@ zsh -ic 'alias gs' | grep -F 'git status -s'
 mise current | grep -E 'node[[:space:]]+24\.22\.1'
 git init -q sample
 git -C sample check-ignore -q .claude/settings.local.json
+cd sample
+printf 'ignored/\n' > .gitignore
+mkdir -p src ignored
+touch 'src/two words.ts' ignored/noise.ts
+script -q /dev/null zsh -ic '
+  bindkey "^R"; bindkey "^T"
+  eval "$FZF_CTRL_T_COMMAND" > "$HOME/candidates"
+' </dev/null > "$HOME/bindings"
+grep -Fq 'fzf-history-widget' "$HOME/bindings"
+grep -Fq 'fzf-file-widget' "$HOME/bindings"
+grep -Fxq 'src/two words.ts' "$HOME/candidates"
+if grep -Eq '^ignored/|^\.git/' "$HOME/candidates"; then exit 1; fi
+FZF_CTRL_T_COMMAND='' script -q /dev/null zsh -ic 'bindkey "^T"' </dev/null > "$HOME/custom-binding"
+if grep -Fq 'fzf-file-widget' "$HOME/custom-binding"; then exit 1; fi
+cd "$HOME"
+git config --file "$HOME/.config/git/config" user.email existing@example.test
+bash "$repo/scripts/configure-git.sh"
+test "$(git config --get user.email)" = existing@example.test
+test "$(git var GIT_PAGER)" = delta
+git -C sample add 'src/two words.ts'
+printf 'const value = 2;\n' > 'sample/src/two words.ts'
+GIT_TRACE2_EVENT="$HOME/git-trace" DELTA_PAGER=cat \
+  script -q /dev/null git -C sample diff </dev/null > "$HOME/rendered-diff"
+grep -Fq '"argv":["delta"]' "$HOME/git-trace"
+grep -Fq 'value' "$HOME/rendered-diff"
+git config --global core.pager 'less -S'
+bash "$repo/scripts/configure-git.sh"
+test "$(git var GIT_PAGER)" = 'less -S'
 printf '%s\n' 'alias local_only=true' >> "$HOME/.zshrc"
 printf '%s\n' 'notes.local' >> "$HOME/.config/git/ignore"
 cp "$HOME/.zshrc" "$HOME/before.zshrc"

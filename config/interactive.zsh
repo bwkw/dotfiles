@@ -26,3 +26,10 @@ if [[ -n ${HOMEBREW_PREFIX:-} ]]; then
     source "$HOMEBREW_PREFIX/etc/profile.d/z.sh"
   fi
 fi
+
+if [[ -o interactive && -t 0 ]] && (( $+commands[fzf] && ! $+functions[fzf-history-widget] )); then
+  if (( $+commands[rg] && ! ${+FZF_CTRL_T_COMMAND} )); then
+    export FZF_CTRL_T_COMMAND="rg --files --hidden --glob '!.git'"
+  fi
+  source <(fzf --zsh)
+fi

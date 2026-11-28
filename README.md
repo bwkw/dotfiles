@@ -25,13 +25,20 @@ uv --version      # uv 0.13.4
 alias gs
 ```
 
+## 普段の使い方
+
+- **Ctrl-R** を押してコマンド履歴を検索する。文字を入力して絞り込み、Enter でコマンドラインに戻せる。
+- **Ctrl-T** でカレントディレクトリ以下のファイルを検索し、選んだパスを入力中のコマンドに挿入する。例えば `git add ` に続けて押すと、空白を含むファイル名も選べる。候補は ripgrep が生成し、リポジトリの `.gitignore` を反映する。
+- **`gd` / `git diff`** で変更行の中の差分も色分けして読む。Git のページャーが未設定なら delta を使う。`git --no-pager diff` で通常の出力に戻せる。
+
 ## 設定を変える
 
 | ファイル | 管理するもの |
 | --- | --- |
 | `config/tools.toml` | Node.js・pnpm・uv のバージョンと Node のバージョンファイル対応。グローバルの `~/.config/mise/conf.d/10-dotfiles.toml` にリンクする。プロジェクト側の指定が優先される |
-| `mise.toml` | Homebrew の CLI、Git の初期設定、zsh の mise 有効化、dotagents の取得とセットアップ順 |
+| `mise.toml` | Homebrew の CLI、zsh の mise 有効化、dotagents の取得とセットアップ順 |
 | `config/interactive.zsh`、`config/homebrew.zsh` | Git・npm・Cursor のエイリアス、ディレクトリ移動の `z`、Go・curl・psql・VS Code のパス。zsh の既存ファイルに管理ブロックを追加する |
+| `scripts/configure-git.sh` | Git のユーザー名・メールと差分ページャーの初期値 |
 | `scripts/install-apps.sh` | VS Code、Cursor、Warp、OrbStack、DBeaver、Chrome、Raycast、ChatGPT、Claude。すでにあるアプリはそのまま使う |
 
 Git は名前・メールの未設定項目だけを、`bwkw` と GitHub の noreply アドレスで補う。Git のグローバル ignore には Claude のローカル設定を1行追加する。SSH 鍵、ログイントークン、業務用のシェル関数やプロファイルは端末側で管理する。端末固有の mise 設定は `~/.config/mise/config.local.toml` に置ける。
