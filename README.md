@@ -66,6 +66,6 @@ mise bootstrap status      # mise の設定と現在の状態を照合する
 
 別の Mac で変更した設定を取り込む場合は、Git で取得した checkout 内で `git pull --ff-only && ./setup.sh` を実行する。ZIP から始めた場合は、更新版を同じ場所に展開して再実行する。
 
-`mise run doctor` は新しいログインシェルで各 CLI の起動、Worktrunk の zsh 連携、OrbStack の隔離機能を確かめる。スキルと hooks は dotagents の診断に引き継ぐ。
+`mise run doctor` は新しいログインシェルで各 CLI の起動、Worktrunk の zsh 連携、OrbStack の隔離機能を確かめる。スキルの配置や hooks の接続状態は dotagents の `status` と `doctor` で調べる。
 
 設定を変えたら `./tests/smoke.sh` を実行する。一時ホームで初回のプレビュー、既存設定の引き継ぎ、再実行、worktree の切り替えを確認できる。PR の macOS CI では `./tests/smoke.sh --with-tools` を使い、指定版のツールを新しい zsh で起動する。

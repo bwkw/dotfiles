@@ -24,8 +24,12 @@ dotagents="$HOME/private/dotagents/scripts/setup.sh"
 if [[ ! -x "$dotagents" ]]; then
   print -u2 '✗ dotagents が見つかりません。./setup.sh で取得してください。'
   (( ++failures ))
-elif ! "$dotagents" doctor; then
-  print -u2 '✗ dotagents の診断で問題が見つかりました。'
-  (( ++failures ))
+else
+  for check in status doctor; do
+    if ! "$dotagents" "$check"; then
+      print -u2 "✗ dotagents の $check で問題が見つかりました。"
+      (( ++failures ))
+    fi
+  done
 fi
 exit $(( failures > 0 ))

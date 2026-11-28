@@ -22,20 +22,26 @@ chmod +x "$HOME/fixture-bin/"*
 printf '\nexport PATH="$HOME/fixture-bin:$TMPDIR/bin:$PATH"\n' >> "$HOME/.zprofile"
 cat > "$HOME/private/dotagents/scripts/setup.sh" <<'DOTAGENTS'
 #!/bin/sh
-[ "$1" = doctor ] || exit 2
-echo "dotagents doctor called"
-test ! -e "$HOME/doctor-fault"
+case "$1" in status|doctor) ;; *) exit 2 ;; esac
+echo "dotagents $1 called"
+test ! -e "$HOME/$1-fault"
 DOTAGENTS
 chmod +x "$HOME/private/dotagents/scripts/setup.sh"
 cd "$repo"
 if [[ $2 == --with-tools ]]; then
   mise run doctor > "$HOME/doctor.log"
+  grep -Fq 'dotagents status called' "$HOME/doctor.log"
+  touch "$HOME/status-fault"
+  if mise run doctor > "$HOME/doctor.log" 2>&1; then
+    echo 'doctor missed a failed dotagents status check' >&2
+    exit 1
+  fi
   grep -Fq 'dotagents doctor called' "$HOME/doctor.log"
+  rm "$HOME/status-fault"
 fi
-touch "$HOME/doctor-fault"
 printf '#!/bin/sh\nexit 1\n' > "$HOME/fixture-bin/codex"
 if mise run doctor > "$HOME/doctor.log" 2>&1; then
-  echo 'doctor missed a broken CLI and failing dotagents check' >&2
+  echo 'doctor missed a broken CLI' >&2
   exit 1
 fi
 grep -Fq 'codex' "$HOME/doctor.log"

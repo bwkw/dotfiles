@@ -13,7 +13,7 @@ trap 'rm -rf "$scratch"' EXIT
 mkdir -p "$scratch/home" "$scratch/bin"
 mkdir -p "$scratch/checkout"
 (cd "$repo" && tar --exclude=.git -cf - .) | (cd "$scratch/checkout" && tar -xf -)
-for tool in mise brew fzf rg delta wt; do
+for tool in mise brew git fzf rg delta wt; do
   executable=$(command -v "$tool") || { echo "Missing $tool. Run setup.sh first." >&2; exit 1; }
   ln -s "$executable" "$scratch/bin/$tool"
 done
