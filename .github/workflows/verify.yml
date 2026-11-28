@@ -17,6 +17,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Install test prerequisites
-        run: brew install mise fzf ripgrep git-delta
+        run: brew install mise fzf ripgrep git-delta worktrunk
       - name: Verify setup in a fresh home
         run: ./tests/smoke.sh --with-tools

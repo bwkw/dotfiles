@@ -27,6 +27,10 @@ if [[ -n ${HOMEBREW_PREFIX:-} ]]; then
   fi
 fi
 
+if [[ -o interactive ]] && (( $+commands[wt] && ! $+functions[wt] )); then
+  eval "$(command wt config shell init zsh)"
+fi
+
 if [[ -o interactive && -t 0 ]] && (( $+commands[fzf] && ! $+functions[fzf-history-widget] )); then
   if (( $+commands[rg] && ! ${+FZF_CTRL_T_COMMAND} )); then
     export FZF_CTRL_T_COMMAND="rg --files --hidden --glob '!.git'"
